@@ -1,0 +1,29 @@
+name: Check YouTube New Videos
+
+on:
+  schedule:
+    # 1時間ごとにチェック（UTCの毎時0分）
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run YouTube check script
+        run: python youtube.py
+      - name: Save last_videos.json
+        run: |
+          if [ -f last_videos.json ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add last_videos.json
+            git diff --staged --quiet || (git commit -m "Update last_videos.json" && git push)
+          fi
